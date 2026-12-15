@@ -1,9 +1,4 @@
-"""
-Implementasi Quick Sort iteratif dan rekursif untuk mengurutkan data nilai siswa
-berdasarkan nilai akhir (rata-rata math, reading, writing), dari tertinggi ke terendah.
-
-Bagian ini sengaja dipisah dari GUI agar mudah dibaca dan dijelaskan saat presentasi.
-"""
+"""Quick Sort iteratif vs rekursif untuk mengurutkan siswa berdasarkan nilai akhir."""
 
 import csv
 import random
@@ -13,7 +8,7 @@ from pathlib import Path
 
 
 def muat_data(jalur):
-    """Membaca StudentsPerformance.csv menjadi daftar dict siswa."""
+    """Baca CSV menjadi list siswa."""
     data = []
     with open(jalur, newline="", encoding="utf-8") as berkas:
         for baris in csv.DictReader(berkas):
@@ -31,10 +26,7 @@ def muat_data(jalur):
 
 
 def partisi(data, lo, hi):
-    """
-    Partisi Lomuto dengan pivot = elemen terakhir, urutan menurun.
-    Elemen yang nilainya >= pivot dipindah ke kiri, sehingga nilai tertinggi di depan.
-    """
+    """Partisi Lomuto, pivot elemen terakhir, urut menurun."""
     pivot = data[hi]["nilai"]
     i = lo - 1
     for j in range(lo, hi):
@@ -46,24 +38,19 @@ def partisi(data, lo, hi):
 
 
 def quick_sort_iteratif(data):
-    """
-    Quick Sort tanpa rekursi: batas sub-array disimpan di stack manual (list).
-    """
+    """Quick Sort tanpa rekursi dengan stack manual."""
     stack = [(0, len(data) - 1)]
     while stack:
         lo, hi = stack.pop()
         if lo < hi:
             p = partisi(data, lo, hi)
-            stack.append((lo, p - 1))   # sub-array kiri
-            stack.append((p + 1, hi))   # sub-array kanan
+            stack.append((lo, p - 1))
+            stack.append((p + 1, hi))
     return data
 
 
 def quick_sort_rekursif(data, lo=0, hi=None):
-    """
-    Quick Sort rekursif: fungsi memanggil dirinya sendiri untuk sub-array kiri
-    dan kanan. Stack dikelola otomatis oleh Python.
-    """
+    """Quick Sort rekursif."""
     if hi is None:
         hi = len(data) - 1
     if lo < hi:
@@ -74,14 +61,7 @@ def quick_sort_rekursif(data, lo=0, hi=None):
 
 
 def buat_data(base, n, skenario="acak"):
-    """
-    Membuat data uji berukuran n dari dataset base.
-
-    - n <= 1000 : ambil acak tanpa pengulangan (random.sample)
-    - n > 1000  : resampling acak (random.choices)
-    - skenario "urut"   : data sudah terurut menurun (worst case untuk pivot terakhir)
-    - skenario "hampir" : data terurut, lalu 5% posisi ditukar acak
-    """
+    """Buat data uji ukuran n: skenario acak, urut, atau hampir."""
     if n <= len(base):
         data = random.sample(base, n)
     else:
@@ -100,10 +80,7 @@ def buat_data(base, n, skenario="acak"):
 
 
 def ukur(fungsi, data):
-    """
-    Mengukur running time rata-rata (ms) dari `fungsi` pada salinan `data`.
-    Mengembalikan None jika terjadi RecursionError (stack overflow).
-    """
+    """Ukur waktu rata-rata (ms); None jika RecursionError."""
     n = len(data)
     if n <= 100:
         ulangan = 30
@@ -112,7 +89,7 @@ def ukur(fungsi, data):
     else:
         ulangan = 1
 
-    salinan = [data[:] for _ in range(ulangan)]  # salinan dibuat di luar area pengukuran
+    salinan = [data[:] for _ in range(ulangan)]
     try:
         mulai = time.perf_counter()
         for satu in salinan:
@@ -125,11 +102,7 @@ def ukur(fungsi, data):
 
 def jalankan_pengujian(ukuran, base, pakai_iteratif=True, pakai_rekursif=True,
                        skenario="acak", progres=None):
-    """
-    Menjalankan pengujian untuk setiap ukuran input.
-    `progres` adalah fungsi opsional yang dipanggil dengan n sebelum diukur
-    (dipakai GUI untuk menampilkan status).
-    """
+    """Jalankan pengujian untuk setiap ukuran input."""
     hasil = []
     for n in ukuran:
         data = buat_data(base, n, skenario)
@@ -144,12 +117,12 @@ def jalankan_pengujian(ukuran, base, pakai_iteratif=True, pakai_rekursif=True,
 
 
 def terurut_menurun(data):
-    """True jika data sudah terurut menurun berdasarkan nilai akhir."""
+    """True jika data sudah terurut menurun."""
     return all(data[i]["nilai"] >= data[i + 1]["nilai"] for i in range(len(data) - 1))
 
 
 def _main_cli():
-    """Mode terminal untuk mengumpulkan angka running time (opsional)."""
+    """Mode terminal opsional."""
     jalur = Path(__file__).with_name("StudentsPerformance.csv")
     if not jalur.exists():
         raise SystemExit(f"Dataset tidak ditemukan: {jalur}")
