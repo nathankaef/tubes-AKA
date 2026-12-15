@@ -1,9 +1,4 @@
-"""
-Aplikasi GUI (Tkinter) untuk membandingkan running time Quick Sort
-iteratif dan rekursif pada data nilai siswa.
-
-Jalankan dengan:  python3 app.py
-"""
+"""GUI Tkinter: perbandingan Quick Sort iteratif vs rekursif. Jalankan: python3 app.py"""
 
 import math
 import sys
@@ -62,8 +57,6 @@ class Aplikasi:
         self.status = tk.StringVar(value="Siap.")
         ttk.Label(utama, textvariable=self.status).pack(anchor="w", pady=(8, 0))
 
-    # ---------- Bagian antarmuka ----------
-
     def buat_kontrol(self, induk):
         kotak = ttk.LabelFrame(induk, text="Pengaturan", padding=10)
         kotak.pack(fill="x")
@@ -121,7 +114,6 @@ class Aplikasi:
         tab = ttk.Frame(self.notebook, padding=6)
         self.notebook.add(tab, text="Grafik")
 
-        # Data terakhir disimpan supaya grafik bisa digambar ulang saat jendela di-resize.
         self.hasil = []
         self.label_terpilih = ""
         self.pakai_iter_terakhir = True
@@ -135,7 +127,7 @@ class Aplikasi:
 
     @staticmethod
     def batas_atas(nilai):
-        """Membulatkan batas atas grafik ke angka yang mudah dibaca."""
+        """Bulatkan batas atas sumbu Y."""
         if nilai <= 0:
             return 1.0
         pangkat = 10 ** math.floor(math.log10(nilai))
@@ -145,7 +137,7 @@ class Aplikasi:
         return 10 * pangkat
 
     def gambar_grafik(self):
-        """Menggambar grafik garis running time memakai Canvas Tkinter."""
+        """Gambar grafik running time di Canvas."""
         kanvas = self.grafik
         kanvas.delete("all")
 
@@ -176,7 +168,6 @@ class Aplikasi:
         nilai_maks = self.batas_atas((max(semua_nilai) if semua_nilai else 1.0) * 1.05)
 
         def x_ke_layar(i):
-            # Jarak antar ukuran input dibuat sama (seperti grafik kategori)
             if len(self.hasil) == 1:
                 return (x0 + x1) / 2
             langkah = (x1 - x0) / (len(self.hasil) - 1)
@@ -185,7 +176,6 @@ class Aplikasi:
         def y_ke_layar(nilai):
             return y1 - (nilai / nilai_maks) * (y1 - y0)
 
-        # Kisi horizontal + label sumbu Y
         for i in range(6):
             nilai_tick = nilai_maks * i / 5
             y = y1 - (y1 - y0) * i / 5
@@ -200,7 +190,6 @@ class Aplikasi:
                 x0 - 8, y, text=teks, anchor="e", fill="#444", font=("TkDefaultFont", 8)
             )
 
-        # Sumbu X dan Y
         kanvas.create_line(x0, y0, x0, y1, fill="#888")
         kanvas.create_line(x0, y1, x1, y1, fill="#888")
 
@@ -210,7 +199,6 @@ class Aplikasi:
                 fill="#444", font=("TkDefaultFont", 8),
             )
 
-        # Judul dan label sumbu
         kanvas.create_text(
             (x0 + x1) / 2, 18,
             text=f"Skenario: {self.label_terpilih}",
@@ -223,7 +211,6 @@ class Aplikasi:
             anchor="w", fill="#666", font=("TkDefaultFont", 8),
         )
 
-        # Garis dan titik data; None (stack overflow) membuat garis terputus
         for _nama, warna, data in seri:
             titik = [
                 None if nilai is None else (x_ke_layar(i), y_ke_layar(nilai))
@@ -238,7 +225,6 @@ class Aplikasi:
                     kanvas.create_oval(
                         p[0] - r, p[1] - r, p[0] + r, p[1] + r, fill=warna, outline=warna
                     )
-            # Tandai titik yang gagal diukur (RecursionError)
             for i, nilai in enumerate(data):
                 if nilai is None:
                     kanvas.create_text(
@@ -246,7 +232,6 @@ class Aplikasi:
                         fill="#b3261e", font=("TkDefaultFont", 8, "bold"),
                     )
 
-        # Legenda di kanan atas
         posisi_x = x1
         for nama, warna, _data in reversed(seri):
             teks_id = kanvas.create_text(
@@ -270,8 +255,6 @@ class Aplikasi:
             self.tabel_top.heading(kunci, text=teks)
             self.tabel_top.column(kunci, anchor="center", width=w)
         self.tabel_top.pack(fill="both", expand=True)
-
-    # ---------- Bagian aksi ----------
 
     def jalankan(self):
         pakai_iter = self.var_iter.get()
@@ -318,7 +301,7 @@ class Aplikasi:
             self.isi_grafik(hasil, pakai_iter, pakai_rek, self.pilihan_skenario.get())
             self.isi_top10(pakai_iter)
             self.status.set("Selesai.")
-        except Exception as galat:  # tampilkan kesalahan agar mudah diperbaiki
+        except Exception as galat:
             messagebox.showerror("Terjadi kesalahan", str(galat))
             self.status.set("Gagal.")
         finally:
@@ -382,8 +365,6 @@ class Aplikasi:
 
 
 def main():
-    # Batas rekursi Python dinaikkan agar n = 1000-2000 pada data terurut masih jalan.
-    # Di atas itu RecursionError ditangkap dan ditampilkan sebagai "Stack Overflow".
     sys.setrecursionlimit(4000)
 
     jalur = Path(__file__).with_name("StudentsPerformance.csv")
